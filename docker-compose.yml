@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    enviroment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: urlshort
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  
+  app:
+    build: .
+    ports: 
+      - "8000:8000"
+    enviroment:
+      DATABASE_URL: postgresql://user:pass@db:5432/urlshort
+      BASE_URL: http://localhost:8000
+    dependes_on:
+      - db
+    volumes:
+      - ./app:/app/app
+
+volumes:
+  postgres_data
